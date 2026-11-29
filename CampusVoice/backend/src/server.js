@@ -34,7 +34,7 @@ app.set('io', io);
 // Middlewares
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: process.env.CLIENT_URL || true,
     credentials: true,
   })
 );
@@ -57,6 +57,10 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/public', publicRoutes);
 
 // Health check endpoint
+app.get('/', (req, res) => {
+  res.json({ success: true, message: 'CampusVoice API is running', health: '/api/health' });
+});
+
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'healthy',
@@ -108,6 +112,9 @@ const startServer = (initialPort) => {
 };
 
 const PORT = process.env.PORT || 5001;
-startServer(PORT);
+if (!process.env.VERCEL) {
+  startServer(PORT);
+}
 
 export { app, server, io };
+export default app;
